@@ -131,12 +131,12 @@ const M = p => (MEDIA[p] || '') + p;
 const SCN_Z = { hub: 1 };
 const SCN = {
   hub: { img: 'map', spots: [
-    { id: 'go:class', x: 30.36, y: 51.28, r: [27.31, 41.10, 6.10, 20.36] },
-    { id: 'go:trail', x: 36.46, y: 52.04, r: [34.10, 42.61, 4.73, 18.85] },
-    { id: 'go:library', x: 40.66, y: 50.53, r: [38.90, 41.86, 3.51, 17.35] },
-    { id: 'go:office', x: 58.12, y: 49.47, r: [55.68, 39.67, 4.88, 19.61] },
-    { id: 'go:lecture', x: 65.06, y: 52.04, r: [63.01, 42.99, 4.12, 18.10] },
-    { id: 'go:chair', x: 69.79, y: 52.04, r: [67.43, 41.86, 4.73, 20.36] } ] },
+    { id: 'go:class', x: 11, y: 45, r: [3.5, 19, 14.5, 34] },
+    { id: 'go:trail', x: 23.5, y: 46, r: [18.5, 24, 9.5, 28] },
+    { id: 'go:library', x: 32.2, y: 42, r: [28.5, 22, 8, 29] },
+    { id: 'go:office', x: 66.2, y: 34, r: [61, 17, 10.5, 34] },
+    { id: 'go:lecture', x: 80.5, y: 45, r: [76, 20, 9, 32] },
+    { id: 'go:chair', x: 91.5, y: 45, r: [86, 21, 11.5, 34] } ] },
   class: { img: 'class', spots: [
     { id: 'diary', x: 39.63, y: 70.56 },
     { id: 'service', x: 56.78, y: 45.83 },
@@ -201,8 +201,8 @@ const SCN = {
 };
 // האבנים שנדלקות: במפה (על מכסה הארגז) ובכל פרק (היהלום על הקיר)
 const HUB_GLOWS = [
-  { id: 'class', x: 41.42, y: 69.23, s: 3.2, round: true }, { id: 'trail', x: 45.69, y: 69.68, s: 3.2, round: true }, { id: 'library', x: 50.27, y: 69.98, s: 3.2, round: true },
-  { id: 'lecture', x: 54.92, y: 69.68, s: 3.2, round: true }, { id: 'chair', x: 59.27, y: 68.93, s: 3.2, round: true }];
+  { id: 'class', x: 36.2, y: 62.6, s: 4.6, round: true }, { id: 'trail', x: 43.2, y: 62.4, s: 4.6, round: true }, { id: 'library', x: 50.2, y: 62.4, s: 4.6, round: true },
+  { id: 'lecture', x: 57.3, y: 62.4, s: 4.6, round: true }, { id: 'chair', x: 64.3, y: 62.6, s: 4.6, round: true }];
 const glowOn = id => id === 'office' ? ROOMS.every(r => isSolved(r.id)) : isSolved(id);
 function drawGlows(view, box) {
   const list = view === 'hub' ? HUB_GLOWS : view === 'office' ? [] : [{ id: view, ...roomById(view).glow }];
@@ -211,16 +211,17 @@ function drawGlows(view, box) {
 function refreshGlows() { $$('#spots .gdia').forEach(el => el.classList.toggle('on', glowOn(el.dataset.g))); }
 const IMG_W = 1672, IMG_H = 941;
 const ICON = { clue: '?', found: '✓', lock: '🔒', locked: '🔒', open: '', solved: '✓', office: '🔐' };
+const isPano = () => pano.ok && curView !== 'hub'; // המסך הראשי שטוח, החדרים ב-360
 function init3d() {
   const v = $('#view3d');
   new ResizeObserver(layout).observe(v);
   const cv = h('canvas', { id: 'scnPano', 'aria-hidden': 'true' }); $('#scnKb').insertBefore(cv, $('#spots'));
-  if (initPano(cv, placePano)) v.classList.add('pano');
+  initPano(cv, placePano);
   let down = null;
   v.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, px: panX, py: panY, moved: false }; });
   window.addEventListener('pointermove', e => {
-    if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 8) down.moved = true; if (down.moved && pano.ok) { turnPano(e.clientX - (down.lx ?? down.x), e.clientY - (down.ly ?? down.y)); down.lx = e.clientX; down.ly = e.clientY; } else if (down.moved && lay && (lay.ox || lay.oy)) { panX = down.px + dx; panY = down.py + dy; applyPan(); } }
-    if (!(down && down.moved) && e.pointerType === 'mouse' && lay && v.contains(e.target)) { const r = v.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5; if (!pano.ok) $('#scnPar').style.transform = `translate(${-nx * 14}px,${-ny * 10}px)`; glintNear(e.clientX, e.clientY); }
+    if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 8) down.moved = true; if (down.moved && isPano()) { turnPano(e.clientX - (down.lx ?? down.x), e.clientY - (down.ly ?? down.y)); down.lx = e.clientX; down.ly = e.clientY; } else if (down.moved && lay && (lay.ox || lay.oy)) { panX = down.px + dx; panY = down.py + dy; applyPan(); } }
+    if (!(down && down.moved) && e.pointerType === 'mouse' && lay && v.contains(e.target)) { const r = v.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5; if (!isPano()) $('#scnPar').style.transform = `translate(${-nx * 14}px,${-ny * 10}px)`; glintNear(e.clientX, e.clientY); }
   });
   window.addEventListener('pointerup', () => { if (down && down.moved) { v.dataset.dragged = '1'; setTimeout(() => { delete v.dataset.dragged; }, 50); } down = null; });
   v.addEventListener('pointerleave', () => { $('#scnPar').style.transform = ''; glintNear(-1e4, -1e4); });
@@ -229,7 +230,7 @@ function init3d() {
 function glintNear(x, y) { $$('#spots .hs').forEach(el => { const b = el.getBoundingClientRect(); const d = Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2)); const R = Math.max(110, b.width * 1.6); el.style.setProperty('--g', d < R ? (1 - d / R).toFixed(2) : 0); }); }
 function layout() {
   const v = $('#view3d'); const w = v.clientWidth, hh = v.clientHeight; if (!w || !hh) return;
-  if (pano.ok) {
+  if (isPano()) {
     const box = $('#scnBox'); box.style.width = w + 'px'; box.style.height = hh + 'px'; $('#scnPan').style.transform = 'none'; lay = { w, h: hh, bw: w, bh: hh, ox: 0, oy: 0 }; sizePano(w, hh);
     const dh = $('.drag-hint'); dh.style.animation = 'none'; void dh.offsetWidth; dh.style.animation = ''; dh.textContent = curView === 'hub' ? '↔ גררו כדי להסתובב 360° · לחצו על קשת של פרק' : '↔ גררו כדי להסתובב 360° · חפשו חפצים שמנצנצים';
     return;
@@ -244,7 +245,7 @@ function layout() {
   dh.textContent = curView === 'hub' ? ((lay.ox > 4 || lay.oy > 4) ? 'לחצו על קשת · גררו להזזה' : 'לחצו על קשת של פרק') : ((lay.ox > 4 || lay.oy > 4) ? 'גררו כדי להסתכל מסביב · חפשו חפצים שמנצנצים' : (touch ? 'חפשו חפצים שמנצנצים מדי פעם' : 'הזיזו את העכבר על החפצים – משהו ינצנץ'));
 }
 function applyPan() {
-  if (!lay || pano.ok) return;
+  if (!lay || isPano()) return;
   panX = lay.bw > lay.w ? Math.min(0, Math.max(lay.w - lay.bw, panX)) : (lay.w - lay.bw) / 2;
   panY = lay.bh > lay.h ? Math.min(0, Math.max(lay.h - lay.bh, panY)) : (lay.h - lay.bh) / 2;
   $('#scnPan').style.transform = `translate(${panX}px,${panY}px)`;
@@ -253,7 +254,7 @@ function applyPan() {
 }
 // מציב את הנקודות, האזורים והאבנים לפי כיוון המבט
 function placePano() {
-  if (!pano.ok) return;
+  if (!isPano()) return;
   const full = 2 * Math.PI * pano.f; // רוחב כל הפנורמה בפיקסלים של המסך
   $$('#spots > *').forEach(el => {
     const d = el.dataset; if (d.u === undefined) return;
@@ -270,7 +271,7 @@ function placePano() {
   });
 }
 function tagPano() {
-  if (!pano.ok) return;
+  if (!isPano()) return;
   const sp = Object.fromEntries(cur.spots.map(m => [m.id, m]));
   $$('#spots > *').forEach(el => {
     const d = el.dataset;
@@ -282,9 +283,9 @@ function tagPano() {
 }
 function showScene(view) {
   const tp = $('#tip'); if (tp) tp.hidden = true;
-  curView = view; cur = SCN[view];
-  const img = $('#scnImg'), bg = $('#scnBg'), src = M(`img/sc-${cur.img}.jpg`) + '?v=3';
-  if (!pano.ok) img.src = src; bg.style.backgroundImage = `url("${src}")`; img.alt = view === 'hub' ? 'עליית גג בבית אבן: ארגז עם חמש אבנים, חמש קשתות של פרקים ודלת זהובה' : (spot(view).name || '');
+  curView = view; cur = SCN[view]; $('#view3d').classList.toggle('pano', isPano()); $('#scnPar').style.transform = '';
+  const img = $('#scnImg'), bg = $('#scnBg'), src = M(`img/sc-${cur.img}.jpg`) + '?v=4';
+  if (!isPano()) img.src = src; bg.style.backgroundImage = `url("${src}")`; img.alt = view === 'hub' ? 'עליית גג בבית אבן: ארגז עם חמש אבנים, חמש קשתות של פרקים ודלת זהובה' : (spot(view).name || '');
   const kb = $('#scnKb'); kb.classList.remove('enter'); void kb.offsetWidth; kb.classList.add('enter');
   const box = $('#spots'); box.innerHTML = ''; spotEls = []; drawGlows(view, box);
   cur.spots.forEach((m, i) => {
@@ -296,7 +297,7 @@ function showScene(view) {
     const el = h('button', { class: 'spot', type: 'button', 'data-id': m.id, style: `left:${m.x}%;top:${m.y}%;--i:${i}` }, '<span class="dot"><span class="ic"></span></span><span class="lab"></span>');
     el._x = m.x; el._y = m.y; el.addEventListener('click', ev => clickSpot(ev, m.id)); box.appendChild(el); spotEls.push(el);
   });
-  refreshMarkers(); tagPano(); loadPano(src); layout();
+  refreshMarkers(); tagPano(); if (isPano()) loadPano(src); layout();
 }
 function clickSpot(ev, id) { ev.stopPropagation(); if ($('#view3d').dataset.dragged) return; SND.sfx('click'); onPick(id); }
 function refreshMarkers() {
@@ -328,7 +329,7 @@ function onPick(id) {
 
 /* ======================= קליפים ======================= */
 const CLIPS = {};
-const IMGCLIP = { intro: 'img/sc-map.jpg', finale: 'img/sc-chapterb.jpg' };
+const IMGCLIP = { intro: 'img/sc-map.jpg?v=4', finale: 'img/sc-chapterb.jpg' };
 let clipDone = null;
 function playClip(name, caps, done, minDur = 0) {
   const ov = $('#clip'), vd = $('#clipVid'), im = $('#clipImg'), cp = $('#clipCap'), pb = $('#clipPlay');
