@@ -876,3 +876,13 @@ html{overflow-x:hidden}
 .bkfly{color:var(--c);font-family:'FrankRuhl',serif;font-weight:900;font-size:28px}
 .bk-side{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-align:center;max-width:620px}
 .area.locked{background:transparent!important;filter:none!important}
+
+/* ===== תצוגת 360 ===== */
+#scnPano{position:absolute;inset:0;width:100%;height:100%;display:none}
+#view3d.pano{cursor:grab}
+#view3d.pano:active{cursor:grabbing}
+#view3d.pano #scnPano{display:block}
+#view3d.pano #scnImg{display:none}
+#view3d.pano .scn-kb,#view3d.pano .scn-kb.enter{animation:none}
+#view3d.pano .scn-box{overflow:hidden}
+#view3d.pano .spot{--dx:0px!important;--dy:0px!important}

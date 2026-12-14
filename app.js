@@ -1,4 +1,5 @@
-import { STORY, ROOMS, OFFICE, SAFE_CODE, TEACHER_CODE, MEMO, MEMO_INFO, LOGO_COLORS, FINALE, GREETINGS, HUB_INTRO } from './data.js?v=1';
+import { STORY, ROOMS, OFFICE, SAFE_CODE, TEACHER_CODE, MEMO, MEMO_INFO, LOGO_COLORS, FINALE, GREETINGS, HUB_INTRO } from './data.js?v=3';
+import { pano, initPano, loadPano, sizePano, turnPano, project } from './pano.js?v=2';
 import * as SND from './audio.js?v=2';
 const AVA = { ed: 'הארגז' };
 const CIPHER = {}, CIPHER_MSG = '', XWORD = { rows: 0, cols: 0, words: [], marks: [] };
@@ -130,47 +131,78 @@ const M = p => (MEDIA[p] || '') + p;
 const SCN_Z = { hub: 1 };
 const SCN = {
   hub: { img: 'map', spots: [
-    { id: 'go:class', x: 11, y: 45, r: [3.5, 19, 14.5, 34] },
-    { id: 'go:trail', x: 23.5, y: 46, r: [18.5, 24, 9.5, 28] },
-    { id: 'go:library', x: 32.2, y: 42, r: [28.5, 22, 8, 29] },
-    { id: 'go:office', x: 66.2, y: 34, r: [61, 17, 10.5, 34] },
-    { id: 'go:lecture', x: 80.5, y: 45, r: [76, 20, 9, 32] },
-    { id: 'go:chair', x: 91.5, y: 45, r: [86, 21, 11.5, 34] } ] },
+    { id: 'go:class', x: 30.36, y: 51.28, r: [27.31, 41.10, 6.10, 20.36] },
+    { id: 'go:trail', x: 36.46, y: 52.04, r: [34.10, 42.61, 4.73, 18.85] },
+    { id: 'go:library', x: 40.66, y: 50.53, r: [38.90, 41.86, 3.51, 17.35] },
+    { id: 'go:office', x: 58.12, y: 49.47, r: [55.68, 39.67, 4.88, 19.61] },
+    { id: 'go:lecture', x: 65.06, y: 52.04, r: [63.01, 42.99, 4.12, 18.10] },
+    { id: 'go:chair', x: 69.79, y: 52.04, r: [67.43, 41.86, 4.73, 20.36] } ] },
   class: { img: 'class', spots: [
-    { id: 'diary', x: 27, y: 73 }, { id: 'service', x: 68.2, y: 21 }, { id: 'diploma', x: 78.2, y: 21 }, { id: 'stars', x: 42.5, y: 76 }, { id: 'bell', x: 15.8, y: 68 }, { id: 'note', x: 57, y: 54 },
-    { id: 'x1', x: 76, y: 72, decoy: 'תפוח לבן-ירוק. נראה טעים, אבל אין בו פתק 🍎' },
-    { id: 'x2', x: 90.5, y: 45, decoy: 'מישהו שכח את המטאטא אחרי ההפסקה. לא רמז 🧹' },
-    { id: 'lock', x: 50, y: 22 } ] },
+    { id: 'diary', x: 39.63, y: 70.56 },
+    { id: 'service', x: 56.78, y: 45.83 },
+    { id: 'diploma', x: 60.21, y: 45.83 },
+    { id: 'stars', x: 50.69, y: 74.36 },
+    { id: 'bell', x: 34.76, y: 67.53 },
+    { id: 'note', x: 52.21, y: 62.97 },
+    { id: 'x1', x: 61.74, y: 70.56, decoy: 'תפוח לבן-ירוק. נראה טעים, אבל אין בו פתק 🍎' },
+    { id: 'x2', x: 62.50, y: 52.35, decoy: 'מישהו שכח את המטאטא אחרי ההפסקה. לא רמז 🧹' },
+    { id: 'lock', x: 49.92, y: 46.28 } ] },
   trail: { img: 'trail', spots: [
-    { id: 'sign', x: 10.5, y: 25 }, { id: 'badge', x: 36.8, y: 36 }, { id: 'binoculars', x: 71.5, y: 12 }, { id: 'map', x: 53, y: 28 }, { id: 'boots', x: 10.5, y: 76 }, { id: 'notebook', x: 65, y: 70 },
-    { id: 'x1', x: 18.7, y: 47, decoy: 'ברווז גומי. מישהו שכח אותו על המעקה. לא רמז, אבל חמוד 🦆' },
-    { id: 'x2', x: 85.7, y: 61, decoy: 'קרם הגנה SPF 50. מומלץ, אבל לא רמז 🧴' },
-    { id: 'lock', x: 91, y: 47 } ] },
+    { id: 'sign', x: 30.58, y: 46.15 },
+    { id: 'badge', x: 42.97, y: 49.23 },
+    { id: 'binoculars', x: 61.62, y: 36.62 },
+    { id: 'map', x: 51.61, y: 44.62 },
+    { id: 'boots', x: 30.43, y: 68.00 },
+    { id: 'notebook', x: 58.49, y: 72.00 },
+    { id: 'x1', x: 34.48, y: 53.69, decoy: 'ברווז גומי. מישהו שכח אותו על המעקה. לא רמז, אבל חמוד 🦆' },
+    { id: 'x2', x: 70.18, y: 64.62, decoy: 'קרם הגנה SPF 50. מומלץ, אבל לא רמז 🧴' },
+    { id: 'lock', x: 72.63, y: 54.62 } ] },
   library: { img: 'library', spots: [
-    { id: 'thesis', x: 39.5, y: 75 }, { id: 'phd', x: 17.5, y: 74 }, { id: 'masks', x: 70.5, y: 16 }, { id: 'tales', x: 49.5, y: 46 }, { id: 'articles', x: 61, y: 75 }, { id: 'research', x: 77, y: 74 },
-    { id: 'x1', x: 71.5, y: 54, decoy: 'כוס קפה קרה. מישהו נטש אותה בצד השולחן. אין בה פתק ☕' },
-    { id: 'x2', x: 79, y: 57, decoy: 'נר חצי מעשן. נותן אווירה, לא רמזים 🕯️' },
-    { id: 'lock', x: 88, y: 38 } ] },
+    { id: 'thesis', x: 43.10, y: 81.94 },
+    { id: 'phd', x: 32.63, y: 79.21 },
+    { id: 'masks', x: 58.65, y: 46.28 },
+    { id: 'tales', x: 49.70, y: 63.43 },
+    { id: 'articles', x: 56.15, y: 82.70 },
+    { id: 'research', x: 65.86, y: 79.67 },
+    { id: 'x1', x: 60.47, y: 67.53, decoy: 'כוס קפה קרה. מישהו נטש אותה בצד השולחן. אין בה פתק ☕' },
+    { id: 'x2', x: 63.88, y: 66.77, decoy: 'נר חצי מעשן. נותן אווירה, לא רמזים 🕯️' },
+    { id: 'lock', x: 66.46, y: 57.97 } ] },
   lecture: { img: 'lecture', spots: [
-    { id: 'door', x: 41, y: 33 }, { id: 'program', x: 60, y: 68 }, { id: 'board', x: 74, y: 31 }, { id: 'verse', x: 50, y: 12 }, { id: 'student', x: 20, y: 62 },
-    { id: 'x1', x: 73, y: 71, decoy: 'גיר אדום. נשאר על השולחן. לא רמז 🖍️' },
-    { id: 'x2', x: 80, y: 71, decoy: 'מהדק מעוקם. אחד מני רבים. לא רמז 📎' },
-    { id: 'lock', x: 88, y: 56 } ] },
+    { id: 'door', x: 46.22, y: 49.47 },
+    { id: 'program', x: 54.31, y: 71.84 },
+    { id: 'board', x: 59.76, y: 45.66 },
+    { id: 'verse', x: 49.70, y: 35.77 },
+    { id: 'student', x: 36.91, y: 68.80 },
+    { id: 'x1', x: 60.51, y: 74.12, decoy: 'גיר אדום. נשאר על השולחן. לא רמז 🖍️' },
+    { id: 'x2', x: 63.54, y: 74.12, decoy: 'מהדק מעוקם. אחד מני רבים. לא רמז 📎' },
+    { id: 'lock', x: 65.20, y: 58.30 } ] },
   chair: { img: 'chair', spots: [
-    { id: 'green', x: 28, y: 20 }, { id: 'blue', x: 26.3, y: 33 }, { id: 'oldsign', x: 85.7, y: 24 }, { id: 'newsign', x: 85.7, y: 33 }, { id: 'letter', x: 40.5, y: 74 }, { id: 'wings', x: 46.5, y: 35 }, { id: 'chairseat', x: 37.5, y: 52 }, { id: 'sail', x: 71, y: 26 },
-    { id: 'x1', x: 75, y: 56, decoy: 'המדפסת. נגמר הנייר. כמו תמיד 🖨️' },
-    { id: 'x2', x: 85, y: 66, decoy: 'עציץ יבש. מישהו שכח להשקות. לא רמז 🌿' },
-    { id: 'lock', x: 60.5, y: 63 } ] },
+    { id: 'green', x: 43.99, y: 40.98 },
+    { id: 'blue', x: 43.53, y: 47.40 },
+    { id: 'oldsign', x: 64.08, y: 44.34 },
+    { id: 'newsign', x: 64.08, y: 48.47 },
+    { id: 'letter', x: 48.71, y: 70.34 },
+    { id: 'chairseat', x: 47.95, y: 56.57 },
+    { id: 'sail', x: 58.98, y: 45.11 },
+    { id: 'x1', x: 60.58, y: 55.66, decoy: 'המדפסת. נגמר הנייר. כמו תמיד 🖨️' },
+    { id: 'x2', x: 64.38, y: 58.87, decoy: 'עציץ יבש. מישהו שכח להשקות. לא רמז 🌿' },
+    { id: 'lock', x: 57.61, y: 62.69 } ] },
   office: { img: 'chapterb', spots: [
-    { id: 'notebook', x: 28, y: 82 }, { id: 'boots', x: 88, y: 63 }, { id: 'pen', x: 49.5, y: 71 }, { id: 'books', x: 14, y: 57 }, { id: 'invite', x: 59, y: 67 },
-    { id: 'x1', x: 7, y: 73, decoy: 'כוס קפה. עוד חמה. מישהו רק יצא לרגע ☕' },
-    { id: 'x2', x: 47.5, y: 35, decoy: 'המדפסת. נגמר הנייר 🖨️' },
-    { id: 'lock', x: 70.5, y: 46 } ] }
+    { id: 'notebook', x: 49.20, y: 80.62 },
+    { id: 'boots', x: 74.60, y: 67.44 },
+    { id: 'pen', x: 57.97, y: 79.84 },
+    { id: 'books', x: 44.62, y: 68.22 },
+    { id: 'invite', x: 63.01, y: 77.52 },
+    { id: 'x1', x: 39.05, y: 73.64, decoy: 'כוס קפה. עוד חמה. מישהו רק יצא לרגע ☕' },
+    { id: 'x2', x: 59.12, y: 55.04, decoy: 'המדפסת. נגמר הנייר 🖨️' },
+    { id: 'seal', x: 52.63, y: 71.01 },
+    { id: 'bluestone', x: 72.23, y: 46.51 },
+    { id: 'lock', x: 68.80, y: 60.16 } ] }
 };
 // האבנים שנדלקות: במפה (על מכסה הארגז) ובכל פרק (היהלום על הקיר)
 const HUB_GLOWS = [
-  { id: 'class', x: 36.2, y: 62.6, s: 4.6, round: true }, { id: 'trail', x: 43.2, y: 62.4, s: 4.6, round: true }, { id: 'library', x: 50.2, y: 62.4, s: 4.6, round: true },
-  { id: 'lecture', x: 57.3, y: 62.4, s: 4.6, round: true }, { id: 'chair', x: 64.3, y: 62.6, s: 4.6, round: true }];
+  { id: 'class', x: 41.42, y: 69.23, s: 3.2, round: true }, { id: 'trail', x: 45.69, y: 69.68, s: 3.2, round: true }, { id: 'library', x: 50.27, y: 69.98, s: 3.2, round: true },
+  { id: 'lecture', x: 54.92, y: 69.68, s: 3.2, round: true }, { id: 'chair', x: 59.27, y: 68.93, s: 3.2, round: true }];
 const glowOn = id => id === 'office' ? ROOMS.every(r => isSolved(r.id)) : isSolved(id);
 function drawGlows(view, box) {
   const list = view === 'hub' ? HUB_GLOWS : view === 'office' ? [] : [{ id: view, ...roomById(view).glow }];
@@ -182,11 +214,13 @@ const ICON = { clue: '?', found: '✓', lock: '🔒', locked: '🔒', open: '', 
 function init3d() {
   const v = $('#view3d');
   new ResizeObserver(layout).observe(v);
+  const cv = h('canvas', { id: 'scnPano', 'aria-hidden': 'true' }); $('#scnKb').insertBefore(cv, $('#spots'));
+  if (initPano(cv, placePano)) v.classList.add('pano');
   let down = null;
   v.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, px: panX, py: panY, moved: false }; });
   window.addEventListener('pointermove', e => {
-    if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 8) down.moved = true; if (down.moved && lay && (lay.ox || lay.oy)) { panX = down.px + dx; panY = down.py + dy; applyPan(); } }
-    else if (e.pointerType === 'mouse' && lay && v.contains(e.target)) { const r = v.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5; $('#scnPar').style.transform = `translate(${-nx * 14}px,${-ny * 10}px)`; glintNear(e.clientX, e.clientY); }
+    if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 8) down.moved = true; if (down.moved && pano.ok) { turnPano(e.clientX - (down.lx ?? down.x), e.clientY - (down.ly ?? down.y)); down.lx = e.clientX; down.ly = e.clientY; } else if (down.moved && lay && (lay.ox || lay.oy)) { panX = down.px + dx; panY = down.py + dy; applyPan(); } }
+    if (!(down && down.moved) && e.pointerType === 'mouse' && lay && v.contains(e.target)) { const r = v.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5; if (!pano.ok) $('#scnPar').style.transform = `translate(${-nx * 14}px,${-ny * 10}px)`; glintNear(e.clientX, e.clientY); }
   });
   window.addEventListener('pointerup', () => { if (down && down.moved) { v.dataset.dragged = '1'; setTimeout(() => { delete v.dataset.dragged; }, 50); } down = null; });
   v.addEventListener('pointerleave', () => { $('#scnPar').style.transform = ''; glintNear(-1e4, -1e4); });
@@ -195,6 +229,11 @@ function init3d() {
 function glintNear(x, y) { $$('#spots .hs').forEach(el => { const b = el.getBoundingClientRect(); const d = Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2)); const R = Math.max(110, b.width * 1.6); el.style.setProperty('--g', d < R ? (1 - d / R).toFixed(2) : 0); }); }
 function layout() {
   const v = $('#view3d'); const w = v.clientWidth, hh = v.clientHeight; if (!w || !hh) return;
+  if (pano.ok) {
+    const box = $('#scnBox'); box.style.width = w + 'px'; box.style.height = hh + 'px'; $('#scnPan').style.transform = 'none'; lay = { w, h: hh, bw: w, bh: hh, ox: 0, oy: 0 }; sizePano(w, hh);
+    const dh = $('.drag-hint'); dh.style.animation = 'none'; void dh.offsetWidth; dh.style.animation = ''; dh.textContent = curView === 'hub' ? '↔ גררו כדי להסתובב 360° · לחצו על קשת של פרק' : '↔ גררו כדי להסתובב 360° · חפשו חפצים שמנצנצים';
+    return;
+  }
   const s0 = Math.min(w / IMG_W, hh / IMG_H), s1 = Math.max(w / IMG_W, hh / IMG_H), s = Math.min(s1, s0 * (SCN_Z[curView] || 1.1));
   const bw = IMG_W * s, bh = IMG_H * s; const box = $('#scnBox'); box.style.width = bw + 'px'; box.style.height = bh + 'px';
   lay = { w, h: hh, bw, bh, ox: Math.max(0, bw - w), oy: Math.max(0, bh - hh) };
@@ -205,18 +244,47 @@ function layout() {
   dh.textContent = curView === 'hub' ? ((lay.ox > 4 || lay.oy > 4) ? 'לחצו על קשת · גררו להזזה' : 'לחצו על קשת של פרק') : ((lay.ox > 4 || lay.oy > 4) ? 'גררו כדי להסתכל מסביב · חפשו חפצים שמנצנצים' : (touch ? 'חפשו חפצים שמנצנצים מדי פעם' : 'הזיזו את העכבר על החפצים – משהו ינצנץ'));
 }
 function applyPan() {
-  if (!lay) return;
+  if (!lay || pano.ok) return;
   panX = lay.bw > lay.w ? Math.min(0, Math.max(lay.w - lay.bw, panX)) : (lay.w - lay.bw) / 2;
   panY = lay.bh > lay.h ? Math.min(0, Math.max(lay.h - lay.bh, panY)) : (lay.h - lay.bh) / 2;
   $('#scnPan').style.transform = `translate(${panX}px,${panY}px)`;
   // סימנים שיוצאים מגבולות התצוגה נצמדים לשוליים כדי שתמיד יהיה אפשר ללחוץ עליהם
   spotEls.forEach(el => { const x = el._x / 100 * lay.bw + panX, y = el._y / 100 * lay.bh + panY; const cx = Math.min(lay.w - 26, Math.max(26, x)), cy = Math.min(lay.h - 30, Math.max(30, y)); el.style.setProperty('--dx', (cx - x) + 'px'); el.style.setProperty('--dy', (cy - y) + 'px'); });
 }
+// מציב את הנקודות, האזורים והאבנים לפי כיוון המבט
+function placePano() {
+  if (!pano.ok) return;
+  const full = 2 * Math.PI * pano.f; // רוחב כל הפנורמה בפיקסלים של המסך
+  $$('#spots > *').forEach(el => {
+    const d = el.dataset; if (d.u === undefined) return;
+    const p = project(+d.u, +d.v), mark = el.classList.contains('spot');
+    let x = p.x, y = p.y;
+    if (mark) { // סימנים שיוצאים מהמסך נצמדים לשוליים כדי שתמיד יהיה אפשר ללחוץ עליהם
+      if (!p.front) x = p.side > 0 ? pano.w : 0;
+      const off = !p.front || x < 30 || x > pano.w - 30; if (off && curView === 'hub') y += (parseInt(el.style.getPropertyValue('--i'), 10) - 2) * 30;
+      x = Math.min(pano.w - 30, Math.max(30, x)); y = Math.min(pano.h - 34, Math.max(34, y));
+    }
+    el.style.visibility = mark || p.front ? '' : 'hidden'; el.style.left = x + 'px'; el.style.top = y + 'px';
+    if (d.w) el.style.width = (+d.w / 100 * full) + 'px';
+    if (d.h) el.style.height = (+d.h / 100 * full / 2) + 'px';
+  });
+}
+function tagPano() {
+  if (!pano.ok) return;
+  const sp = Object.fromEntries(cur.spots.map(m => [m.id, m]));
+  $$('#spots > *').forEach(el => {
+    const d = el.dataset;
+    if (el.classList.contains('gdia')) { const g = (curView === 'hub' ? HUB_GLOWS : [{ id: curView, ...roomById(curView).glow }]).find(k => k.id === d.g); d.u = g.x; d.v = g.y; d.w = g.round ? g.s : g.s / 1.414; return; }
+    const m = sp[d.id]; if (!m) return;
+    if (el.classList.contains('area')) { d.u = m.r[0] + m.r[2] / 2; d.v = m.r[1] + m.r[3] / 2; d.w = m.r[2]; d.h = m.r[3]; el.style.transform = 'translate(-50%,-50%)'; }
+    else { d.u = m.x; d.v = m.y; if (el.classList.contains('hs')) d.w = 3.6; }
+  });
+}
 function showScene(view) {
   const tp = $('#tip'); if (tp) tp.hidden = true;
   curView = view; cur = SCN[view];
-  const img = $('#scnImg'), bg = $('#scnBg'), src = M(`img/sc-${cur.img}.jpg`) + '?v=1';
-  img.src = src; bg.style.backgroundImage = `url("${src}")`; img.alt = view === 'hub' ? 'עליית גג בבית אבן: ארגז עם חמש אבנים, חמש קשתות של פרקים ודלת זהובה' : (spot(view).name || '');
+  const img = $('#scnImg'), bg = $('#scnBg'), src = M(`img/sc-${cur.img}.jpg`) + '?v=3';
+  if (!pano.ok) img.src = src; bg.style.backgroundImage = `url("${src}")`; img.alt = view === 'hub' ? 'עליית גג בבית אבן: ארגז עם חמש אבנים, חמש קשתות של פרקים ודלת זהובה' : (spot(view).name || '');
   const kb = $('#scnKb'); kb.classList.remove('enter'); void kb.offsetWidth; kb.classList.add('enter');
   const box = $('#spots'); box.innerHTML = ''; spotEls = []; drawGlows(view, box);
   cur.spots.forEach((m, i) => {
@@ -228,7 +296,7 @@ function showScene(view) {
     const el = h('button', { class: 'spot', type: 'button', 'data-id': m.id, style: `left:${m.x}%;top:${m.y}%;--i:${i}` }, '<span class="dot"><span class="ic"></span></span><span class="lab"></span>');
     el._x = m.x; el._y = m.y; el.addEventListener('click', ev => clickSpot(ev, m.id)); box.appendChild(el); spotEls.push(el);
   });
-  refreshMarkers(); layout();
+  refreshMarkers(); tagPano(); loadPano(src); layout();
 }
 function clickSpot(ev, id) { ev.stopPropagation(); if ($('#view3d').dataset.dragged) return; SND.sfx('click'); onPick(id); }
 function refreshMarkers() {
@@ -321,7 +389,7 @@ function renderPanel() {
   if (curView === 'hub') {
     const n = S.solved.length;
     p.appendChild(h('div', { class: 'ptitle' }, `<span class="pico">🧳</span><div><h2>חדר הזיכרונות</h2><div class="psub">צוות ${esc(S.group || 'המסע')} · ${n} מתוך 5 פרקים · ${n} מתוך 5 אבנים 💎</div></div>`));
-    p.insertAdjacentHTML('beforeend', n === 0 ? say('ed', HUB_INTRO) : n < 5 ? say('ed', `יפה מאוד! ${n === 1 ? 'אבן אחת כבר דולקת' : `${n} אבנים כבר דולקות`}. נשארו עוד ${5 - n} ${5 - n === 1 ? 'פרק' : 'פרקים'} – ממשיכים!`) : say('ed', 'כל חמש האבנים דולקות, והדלת הזהובה נפתחה! היכנסו אל <b>פרק ב\'</b> ופתחו את הכספת.'));
+    p.insertAdjacentHTML('beforeend', n === 0 ? say('ed', HUB_INTRO) : n < 5 ? say('ed', `יפה מאוד! ${n === 1 ? 'אבן אחת כבר דולקת' : `${n} אבנים כבר דולקות`}. נשארו עוד ${5 - n} ${5 - n === 1 ? 'פרק' : 'פרקים'} – ממשיכים!`) : say('ed', 'כל חמש האבנים דולקות, והדלת הזהובה נפתחה! היכנסו אל <b>הפרק הבא</b> ופתחו את הכספת.'));
     const list = h('div', { class: 'places' });
     [...ROOMS, { id: 'office', n: 6, name: OFFICE.name, icon: OFFICE.icon, color: OFFICE.color }].forEach(r => {
       const st = isSolved(r.id) ? 'solved' : isOpen(r.id) ? 'open' : 'locked';
@@ -330,7 +398,7 @@ function renderPanel() {
     });
     p.appendChild(list);
     const ws = ROOMS.filter(r => isSolved(r.id));
-    if (ws.length) p.insertAdjacentHTML('beforeend', `<div class="wishes"><h3>💌 משאלות לפרק ב'</h3>${ws.map(r => `<p style="--c:${r.color}">${r.wish}</p>`).join('')}</div>`);
+    if (ws.length) p.insertAdjacentHTML('beforeend', `<div class="wishes"><h3>💌 משאלות לפרק הבא</h3>${ws.map(r => `<p style="--c:${r.color}">${r.wish}</p>`).join('')}</div>`);
     p.insertAdjacentHTML('beforeend', '<p class="tip">💡 לחצו על קשת בציור או ברשימה. הדלת הזהובה נעולה עד שכל חמשת הפרקים נפתרים.</p>');
     return;
   }
@@ -658,7 +726,7 @@ function lockSafe(rid, sp, L, key) {
   const node = h('div', { class: 'safe' });
   const keypad = () => {
     let code = ''; const LEN = SAFE_CODE.length; const blank = '_'.repeat(LEN);
-    node.innerHTML = `${L.pre ? '<div class="stepdots"><span class="done">1</span><span class="cur">2</span></div>' : ''}<p class="lprompt">${L.pre ? 'שלב 2: ' : ''}על הכספת מקלדת: הקלידו קוד של ${LEN} ספרות – הספרה מכל פרק, לפי סדר הפרקים.</p><div class="wordpins small">${ROOMS.map((r, i) => `<span class="pin" style="--c:${r.color}"><small>${r.n}. ${r.name}</small>${S.words[i] ? `${S.words[i]} · <b>${r.digit}</b>` : '?'}</span>`).join('')}</div><div class="sdisp">${blank}</div><div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button class="btn key" data-k="${k}">${k}</button>`).join('')}</div>`;
+    node.innerHTML = `${L.pre ? '<div class="stepdots"><span class="done">1</span><span class="cur">2</span></div>' : ''}<p class="lprompt">${L.pre ? 'שלב 2: ' : ''}על הכספת מקלדת: הקלידו קוד של ${LEN} ספרות – הספרה מכל פרק לפי הסדר, ובסוף הספרה של האבן הכחולה.</p><div class="wordpins small">${ROOMS.map((r, i) => `<span class="pin" style="--c:${r.color}"><small>${r.n}. ${r.name}</small>${S.words[i] ? `${S.words[i]} · <b>${r.digit}</b>` : '?'}</span>`).join('')}</div><div class="sdisp">${blank}</div><div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button class="btn key" data-k="${k}">${k}</button>`).join('')}</div>`;
     const disp = node.querySelector('.sdisp'); const draw = () => { disp.textContent = (code + blank).slice(0, LEN); };
     const press = k => { if (coolLeft(key)) return; if (k === '⌫') code = code.slice(0, -1); else if (k === '✔') return check(); else if (code.length < LEN) code += k; SND.sfx('tick'); draw(); };
     const check = () => { if (code === SAFE_CODE) { SND.sfx('unlock'); disp.classList.add('open'); disp.textContent = '✔ נפתח'; finishGame(); } else { if (code.length < LEN) wrongFx(disp, `צריך ${LEN} ספרות`); else lockWrong(key, disp, 'הכספת לא נפתחה. בדקו את סדר הספרות – ואת התאריך 🙂'); code = ''; setTimeout(draw, 500); } };
@@ -730,7 +798,7 @@ function showEnding() {
     <div class="dec-btns"><button class="btn primary" id="greetBtn">💌 קיר הברכות לטלי</button><button class="btn" id="certBtn">🖨️ תעודה לצוות</button><button class="btn ghost" id="endBack">✕ סיום</button></div></div></div><canvas id="confetti"></canvas>`;
   e.hidden = false; $('#certBtn').addEventListener('click', printCert); $('#greetBtn').addEventListener('click', showGreetings); $('#endBack').addEventListener('click', () => { e.hidden = true; });
   confetti($('#confetti'));
-  // חמש המילים עפות מהעמוד השמאלי אל השורות הריקות של פרק ב'
+  // חמש המילים עפות מהעמוד השמאלי אל השורות הריקות של הפרק הבא
   clearTimeout(e._t); e._t = setTimeout(() => {
     const lines = $$('.bk-lines i', e);
     $$('.bk-l b[data-w]', e).forEach((w, i) => setTimeout(() => {
@@ -795,19 +863,19 @@ function stageAns(st) {
   return '';
 }
 function answersHTML() {
-  return `<section class="ans"><h3>⏱ כללי המשחק</h3><p>הרמזים בכל פרק לא מסומנים: חפץ מנצנץ כשהעכבר מתקרב (בטלפון – נצנוץ עדין כל כמה שניות). בכל חדר יש גם 2 חפצי הסחה. אפשר להתחיל מכל פרק; חדר פרק ב' נפתח אחרי חמשת הפרקים. תשובה שגויה במנעול נועלת אותו ל-15 שניות. רמז 1 נפתח 45 שניות אחרי הכניסה, רמז 2 – 30 שניות אחרי פתיחת רמז 1, רמז 3 – אחרי 2 ניסיונות שגויים. כל רמז מוסיף דקה. במצב מורה אין המתנה, אין נעילה ואין תוספת זמן.</p></section>
+  return `<section class="ans"><h3>⏱ כללי המשחק</h3><p>הרמזים בכל פרק לא מסומנים: חפץ מנצנץ כשהעכבר מתקרב (בטלפון – נצנוץ עדין כל כמה שניות). בכל חדר יש גם 2 חפצי הסחה. אפשר להתחיל מכל פרק; חדר הפרק הבא נפתח אחרי חמשת הפרקים. תשובה שגויה במנעול נועלת אותו ל-15 שניות. רמז 1 נפתח 45 שניות אחרי הכניסה, רמז 2 – 30 שניות אחרי פתיחת רמז 1, רמז 3 – אחרי 2 ניסיונות שגויים. כל רמז מוסיף דקה. במצב מורה אין המתנה, אין נעילה ואין תוספת זמן.</p></section>
   ${ROOMS.map(r => `<section class="ans"><h3>${r.n}. ${r.icon} ${r.name} → <b>${r.word}</b> · ספרה <b>${r.digit}</b></h3>${whereHTML(r.id)}${r.lock.stages.map((s, i) => `<div class="stg"><b>${r.lock.stages.length > 1 ? 'שלב ' + (i + 1) + ': ' : ''}</b>${stageAns(s)}</div>`).join('')}</section>`).join('')}
-  <section class="ans"><h3>📖 הכספת בחדר פרק ב'</h3>${whereHTML('office')}<p>שלב 1: התאריך הלועזי של כ"ד בטבת תשפ"ז = <b>3.1.27</b> (מתקבל גם: 3/1/27, 03.01.2027, 3 בינואר 2027).</p><p>שלב 2: הספרות לפי סדר הפרקים: ${ROOMS.map(r => `${r.word} = ${r.digit}`).join(' · ')} → קוד הכספת: <b class="code">${SAFE_CODE}</b></p></section>`;
+  <section class="ans"><h3>📖 הכספת בחדר הפרק הבא</h3>${whereHTML('office')}<p>שלב 1: התאריך הלועזי של כ"ד בטבת תשפ"ז = <b>3.1.27</b> (מתקבל גם: 3/1/27, 03.01.2027, 3 בינואר 2027).</p><p>שלב 2: הספרות לפי סדר הפרקים (ועוד 7 מהאבן הכחולה: הספרה האחרונה של 2027): ${ROOMS.map(r => `${r.word} = ${r.digit}`).join(' · ')} → קוד הכספת: <b class="code">${SAFE_CODE}</b></p></section>`;
 }
 function teacherPanel() {
   const CK = getClock();
   const node = h('div', { class: 'teacher' });
   node.innerHTML = `<div class="row tbtns"><button class="btn primary" data-a="print">🖨️ דף תשובות להדפסה</button><button class="btn" data-a="reset">🔄 איפוס התקדמות לצוות הבא</button><button class="btn ghost" data-a="exit">יציאה ממצב מורה</button></div>
-  <p class="tnote">במצב מורה כל הפרקים וחדר פרק ב\' פתוחים, המנעולים נפתחים בלי לחפש רמזים, כל הרמזים גלויים בלי המתנה ובלי תוספת זמן, ואין נעילה של 15 שניות. המצב נשמר רק בלשונית הזו.</p>
+  <p class="tnote">במצב מורה כל הפרקים וחדר הפרק הבא פתוחים, המנעולים נפתחים בלי לחפש רמזים, כל הרמזים גלויים בלי המתנה ובלי תוספת זמן, ואין נעילה של 15 שניות. המצב נשמר רק בלשונית הזו.</p>
   <h3>⏱ שעון לצוותים</h3><div class="tclock"><p class="tnote">ברירת המחדל: שעון עצר. ההגדרה נשמרת במכשיר הזה וחלה על כל צוות חדש שמתחילה בו. המשתתפים לא בוחרים שעון.</p>
    <div class="row"><label class="radio"><input type="radio" name="tcm" value="stopwatch" ${CK.mode === 'stopwatch' ? 'checked' : ''}> ⏱ שעון עצר</label><label class="radio"><input type="radio" name="tcm" value="countdown" ${CK.mode === 'countdown' ? 'checked' : ''}> ⏳ ספירה לאחור <select class="tcmins" aria-label="דקות">${[15, 20, 25, 30, 35, 40, 45, 50, 60].map(m => `<option value="${m}" ${CK.minutes === m ? 'selected' : ''}>${m} דקות</option>`).join('')}</select></label><label class="radio"><input type="radio" name="tcm" value="none" ${CK.mode === 'none' ? 'checked' : ''}> 🚫 בלי שעון</label></div>
    <p class="tnote tcnow">מוגדר עכשיו: <b>${clockLabel(CK)}</b></p><p class="tnote">קישור למשתתפים עם ההגדרה הזו (כל מכשיר שייפתח ממנו יקבל אותה): <code class="tclink">${esc(clockLink(CK))}</code> <button type="button" class="btn small" data-a="copyclock">📋 העתקה</button></p></div>
-  <h3>פתיחת פרק ישירות</h3><div class="row tbtns">${ROOMS.map(r => `<button class="btn" data-go="${r.id}">${r.icon} ${r.name}</button>`).join('')}<button class="btn" data-go="office">📖 חדר פרק ב'</button><button class="btn" data-go="hub">🧳 חדר הזיכרונות</button></div>
+  <h3>פתיחת פרק ישירות</h3><div class="row tbtns">${ROOMS.map(r => `<button class="btn" data-go="${r.id}">${r.icon} ${r.name}</button>`).join('')}<button class="btn" data-go="office">📖 חדר הפרק הבא</button><button class="btn" data-go="hub">🧳 חדר הזיכרונות</button></div>
   <h3>התשובות</h3>${answersHTML()}`;
   node.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.go) { closeModal(); if (!$('#game').hidden) { b.dataset.go === 'hub' ? goHub() : go(b.dataset.go); } else enterGame(true, b.dataset.go); }
@@ -838,7 +906,7 @@ function startScreen() {
   st.innerHTML = `<div class="tag-screen">
    <div class="tag-card">
     <span class="tag-hole" aria-hidden="true"></span>
-    <div class="tag-kicker">🧳 הארגז של טלי – ופרק ב'</div>
+    <div class="tag-kicker">🧳 הארגז של טלי – והפרק הבא</div>
     <h1>${STORY.headline}</h1>
     <p class="tag-sub">${STORY.sub}</p>
     ${STORY.body.map(p => `<p>${p}</p>`).join('')}
@@ -849,7 +917,7 @@ function startScreen() {
       <div class="tag-btns">${has ? `<button type="button" class="btn primary" id="contBtn">▶ המשך המשחק של "${esc(S.group)}"</button><button type="submit" class="btn">🆕 צוות חדש</button>` : '<button type="submit" class="btn primary">🧳 פותחים את הארגז!</button>'}</div>
       <div class="gz-tmnote" id="tmNote" hidden>👩‍🏫 מצב מורה פעיל כרגע. כניסה כצוות יוצאת ממצב המורה, והמשחק יהיה רגיל, בלי תשובות.</div>
     </form>
-    <div class="tag-foot"><button class="btn ghost" id="startTeacher" type="button">👩‍🏫 כניסת מורה</button><img class="gz-logo" src="img/logo.png" alt="INBAL ARIELY"></div>
+    <div class="tag-foot"><button class="btn ghost" id="startTeacher" type="button">👩‍🏫 כניסת מורה</button></div>
    </div></div>`;
   $('#sform').addEventListener('submit', e => { e.preventDefault(); const name = $('#gname').value.trim(); if (!name) { $('#gname').focus(); return; } exitTeacher();
     try { localStorage.removeItem(KEY); } catch (e) { } S = fresh(); S.group = name; S.timer = getClock(); save(); try { SND.init(); SND.sfx('click'); } catch (e) { } showGate(); });
